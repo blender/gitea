@@ -417,7 +417,7 @@ func (d *IssuePageMetaData) retrieveReviewersData(ctx *context.Context) {
 			return
 		}
 
-		teamReviewers, err = issue_service.GetReviewerTeams(ctx, repo)
+		teamReviewers, err = organization.FilterLargeTeams(issue_service.GetReviewerTeams(ctx, repo))
 		if err != nil {
 			ctx.ServerErrorAuto(err)
 			return

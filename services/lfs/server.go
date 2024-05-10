@@ -275,6 +275,35 @@ func BatchHandler(ctx *context.Context) {
 			responseObject = buildObjectResponse(rc, p, false, !exists, err)
 		} else {
 			var err *lfs_module.ObjectError
+			// BLENDER: allow objects that exist in the content store but have no
+			// MetaObject for this repository (e.g. LFS files in pull requests) to be
+			// served to users who are allowed to access them. Verify the size too, as the
+			// client provided pointer is stored in the new MetaObject.
+			if meta == nil {
+				storeExists, storeErr := contentStore.Verify(p)
+				if storeErr != nil {
+					log.Error("Unable to check if LFS OID[%s] exists for %s/%s. Error: %v", p.Oid, rc.User, rc.Repo, storeErr)
+					writeStatus(ctx, http.StatusInternalServerError)
+					return
+				}
+				if storeExists {
+					accessible, accessibleErr := git_model.LFSObjectAccessible(ctx, ctx.Doer, p.Oid)
+					if accessibleErr != nil {
+						log.Error("Unable to check if LFS MetaObject [%s] is accessible. Error: %v", p.Oid, accessibleErr)
+						writeStatus(ctx, http.StatusInternalServerError)
+						return
+					}
+					if accessible {
+						if _, newMetaObjErr := git_model.NewLFSMetaObject(ctx, repository.ID, p); newMetaObjErr != nil {
+							log.Error("Unable to create LFS MetaObject [%s] for %s/%s. Error: %v", p.Oid, rc.User, rc.Repo, newMetaObjErr)
+							writeStatus(ctx, http.StatusInternalServerError)
+							return
+						}
+						exists = true
+					}
+				}
+			}
+
 			if !exists {
 				err = &lfs_module.ObjectError{
 					Code:    http.StatusNotFound,

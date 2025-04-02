@@ -363,6 +363,24 @@ func oauth2UpdateAvatarIfNeed(ctx *context.Context, avatarURL string, u *user_mo
 	}
 }
 
+// BLENDER: sync user badges
+func updateBadgesIfNeed(ctx *context.Context, rawData map[string]any, u *user_model.User) error {
+	blenderIDBadges, has := rawData["badges"]
+	if !has {
+		return nil
+	}
+	remoteBadgesMap, ok := blenderIDBadges.(map[string]any)
+	if !ok {
+		return fmt.Errorf("unexpected format of remote badges payload: %+v", blenderIDBadges)
+	}
+
+	remoteBadges := make([]*user_model.Badge, 0, len(remoteBadgesMap))
+	for slug := range remoteBadgesMap {
+		remoteBadges = append(remoteBadges, &user_model.Badge{Slug: slug})
+	}
+	return user_service.UpdateBadgesBestEffort(ctx, u, remoteBadges)
+}
+
 func (pending *pendingOAuth2) apply(ctx *context.Context, user *user_model.User) error {
 	source, err := pending.oauth2Source(ctx)
 	if err != nil {
@@ -381,6 +399,13 @@ func (pending *pendingOAuth2) apply(ctx *context.Context, user *user_model.User)
 
 func oauth2SignInApply(ctx *context.Context, source *oauth2.Source, u *user_model.User, gothUser goth.User) error {
 	oauth2SignInSync(ctx, source, u, &gothUser)
+
+	// BLENDER: sync user badges
+	// Don't escalate any errors, only log them:
+	// we don't want to break login process due to errors in badges sync
+	if err := updateBadgesIfNeed(ctx, gothUser.RawData, u); err != nil {
+		log.Error("Failed to update user badges for %s: %v", u.LoginName, err)
+	}
 
 	// HINT: OAUTH-AUTO-SYNC-USER-ACTIVATION: see services/auth/source/oauth2/source_sync.go
 	// Reactivate user only if they were disabled by the OAuth2 auto sync cron (invalid_grant),

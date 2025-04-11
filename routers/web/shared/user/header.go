@@ -5,6 +5,7 @@ package user
 
 import (
 	"errors"
+	"fmt"
 	"net/url"
 
 	"gitea.dev/models/db"
@@ -22,6 +23,7 @@ import (
 	"gitea.dev/modules/setting"
 	"gitea.dev/modules/util"
 	"gitea.dev/services/context"
+	user_service "gitea.dev/services/user"
 )
 
 // prepareContextForProfileBigAvatar set the context for big avatar view on the profile page
@@ -77,6 +79,22 @@ func prepareContextForProfileBigAvatar(ctx *context.Context) error {
 		if err != nil && !errors.Is(err, util.ErrNotExist) {
 			return err
 		}
+
+		// BLENDER: spam reporting
+		doerIsTrusted, err := user_service.IsTrustedUser(ctx, ctx.Doer)
+		if err != nil {
+			return fmt.Errorf("IsTrustedUser: %w", err)
+		}
+		userIsTrusted, err := user_service.IsTrustedUser(ctx, ctx.ContextUser)
+		if err != nil {
+			return fmt.Errorf("IsTrustedUser: %w", err)
+		}
+		ctx.Data["CanReportSpam"] = doerIsTrusted && !userIsTrusted
+		existingSpamReport, err := user_model.GetSpamReportForUser(ctx, ctx.ContextUser)
+		if err != nil {
+			return fmt.Errorf("GetSpamReportForUser: %w", err)
+		}
+		ctx.Data["ExistingSpamReport"] = existingSpamReport
 	}
 	return nil
 }

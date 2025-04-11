@@ -37,6 +37,16 @@
 	{{end}}
 
 	{{$notificationUnreadCount := call $data.GetNotificationUnreadCount -}}
+	{{- $pendingSpamReportsCount := call $data.GetPendingSpamReportsCount -}}
+	{{/* BLENDER: spam reporting */}}
+	{{if and $data.IsSiteAdmin $pendingSpamReportsCount}}
+	<a class="item tw-mx-0" href="{{AppSubUrl}}/-/admin/spamreports">
+		<strong class="tw-relative attention-important">
+			pending spam reports: {{$pendingSpamReportsCount}}
+		</strong>
+	</a>
+	{{end}}
+
 	<a class="item" href="{{AppSubUrl}}/notifications" data-tooltip-content="{{ctx.Locale.Tr "notifications"}}" data-shortcut-keys="g n">
 		<div class="tw-relative flex-text-block">
 			{{svg "octicon-bell"}}

@@ -5,14 +5,15 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: 'Ref to build'
+        description: "Ref to build"
         required: true
+        default: "apply-patches-v29.0.0"
       suffix:
-        description: 'Optional image tag suffix'
+        description: "Optional image tag suffix"
         required: false
   push:
     tags:
-      - '*'
+      - "*"
 
 jobs:
   build:
@@ -24,21 +25,21 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && inputs.ref || github.ref_name }}
           fetch-depth: 0
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
           check-latest: true
 
-      - uses: docker/setup-qemu-action@v3
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
 
       - name: Login to Docker Hub
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -48,7 +49,7 @@ jobs:
         run: make vendor
 
       - name: Build and push rootless Docker image
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v7
         with:
           context: .
           platforms: linux/amd64

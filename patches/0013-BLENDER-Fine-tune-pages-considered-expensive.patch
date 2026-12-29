@@ -1,17 +1,17 @@
-From b873614cbae440b01f7a3b75702c7c9872b06e77 Mon Sep 17 00:00:00 2001
+From d61e0eb5fcfc6736b3d95d960ad5e662d8eea14a Mon Sep 17 00:00:00 2001
 From: Brecht Van Lommel <brecht@blender.org>
 Date: Thu, 12 Jun 2025 14:43:47 +0200
 Subject: [PATCH 13/19] BLENDER: Fine tune pages considered expensive
 
 ---
- routers/common/blockexpensive.go | 18 ++++++++++++++----
- 1 file changed, 14 insertions(+), 4 deletions(-)
+ routers/common/blockexpensive.go | 20 ++++++++++++--------
+ 1 file changed, 12 insertions(+), 8 deletions(-)
 
 diff --git a/routers/common/blockexpensive.go b/routers/common/blockexpensive.go
-index 1285f2be35..7f3db3b74b 100644
+index 1285f2be35..2a9cae8619 100644
 --- a/routers/common/blockexpensive.go
 +++ b/routers/common/blockexpensive.go
-@@ -45,13 +45,17 @@ func isRoutePathExpensive(routePattern string) bool {
+@@ -45,23 +45,27 @@ func isRoutePathExpensive(routePattern string) bool {
  		// media and raw endpoints are for single file accesses and useful for rendering README images, not that expensive
  		// the single file endpoints won't be accessed by crawlers as long as the commits/files endpoints are protected from crawlers
  		"/{username}/{reponame}/archive/",
@@ -32,16 +32,14 @@ index 1285f2be35..7f3db3b74b 100644
  
  		// issue & PR related (no trailing slash)
  		// because it would cause heavy database queries, and PR pages need to load a lot of git data
-@@ -59,9 +63,15 @@ func isRoutePathExpensive(routePattern string) bool {
- 		"/{username}/{reponame}/{type:issues}",
- 		"/{username}/{reponame}/pulls",
- 		"/{username}/{reponame}/{type:pulls}",
-+=======
+-		"/{username}/{reponame}/issues",
+-		"/{username}/{reponame}/{type:issues}",
+-		"/{username}/{reponame}/pulls",
+-		"/{username}/{reponame}/{type:pulls}",
 +		// "/{username}/{reponame}/issues",
 +		// "/{username}/{reponame}/{type:issues}",
 +		// "/{username}/{reponame}/pulls",
 +		// "/{username}/{reponame}/{type:pulls}",
-+>>>>>>> BLENDER: Fine tune pages considered expensive
  
  		// wiki
 -		"/{username}/{reponame}/wiki/",

@@ -1,20 +1,21 @@
-From 165b9327da9658dc31ea8ab426b910bd7c624216 Mon Sep 17 00:00:00 2001
+From b2e39dc3405004b270cd0ae8786bdfef6790e594 Mon Sep 17 00:00:00 2001
 From: Brecht Van Lommel <brecht@blender.org>
 Date: Thu, 12 Jun 2025 14:43:47 +0200
 Subject: [PATCH 13/19] BLENDER: Fine tune pages considered expensive
 
 ---
- routers/common/blockexpensive.go | 20 ++++++++++++--------
- 1 file changed, 12 insertions(+), 8 deletions(-)
+ routers/common/blockexpensive.go | 22 ++++++++++++----------
+ 1 file changed, 12 insertions(+), 10 deletions(-)
 
 diff --git a/routers/common/blockexpensive.go b/routers/common/blockexpensive.go
-index 1285f2be35..2a9cae8619 100644
+index 1285f2be35..ef6c1aff05 100644
 --- a/routers/common/blockexpensive.go
 +++ b/routers/common/blockexpensive.go
-@@ -45,23 +45,27 @@ func isRoutePathExpensive(routePattern string) bool {
+@@ -44,24 +44,26 @@ func isRoutePathExpensive(routePattern string) bool {
+ 		// code related
  		// media and raw endpoints are for single file accesses and useful for rendering README images, not that expensive
  		// the single file endpoints won't be accessed by crawlers as long as the commits/files endpoints are protected from crawlers
- 		"/{username}/{reponame}/archive/",
+-		"/{username}/{reponame}/archive/",
 +		// "/{username}/{reponame}/archive/",
  		"/{username}/{reponame}/blame/",
 -		"/{username}/{reponame}/commit/",
@@ -22,7 +23,7 @@ index 1285f2be35..2a9cae8619 100644
 +		// "/{username}/{reponame}/commit/",
 +		// "/{username}/{reponame}/commits/",
  		"/{username}/{reponame}/compare/",
- 		"/{username}/{reponame}/graph",
+-		"/{username}/{reponame}/graph",
 +		// "/{username}/{reponame}/graph",
 +		// "/{username}/{reponame}/media/",
 +		// "/{username}/{reponame}/raw/",

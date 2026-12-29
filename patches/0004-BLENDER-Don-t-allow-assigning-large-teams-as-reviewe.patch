@@ -1,4 +1,4 @@
-From 93547b89d908e8c98980a59005f3b164261661d7 Mon Sep 17 00:00:00 2001
+From bec0ca79a5cc079e167ffdd8f2b685f10273ede1 Mon Sep 17 00:00:00 2001
 From: Brecht Van Lommel <brecht@blender.org>
 Date: Fri, 10 May 2024 13:33:32 +0200
 Subject: [PATCH 04/19] BLENDER: Don't allow assigning large teams as reviewers
@@ -6,9 +6,9 @@ Subject: [PATCH 04/19] BLENDER: Don't allow assigning large teams as reviewers
 To avoid accidentally spamming hundreds of people.
 ---
  models/organization/team.go           | 16 ++++++++++++++++
+ routers/web/repo/issue_page_meta.go   |  2 +-
  routers/web/shared/mention/mention.go |  4 ++--
- services/pull/reviewer.go             | 12 ++++++++++++
- 3 files changed, 30 insertions(+), 2 deletions(-)
+ 3 files changed, 19 insertions(+), 3 deletions(-)
 
 diff --git a/models/organization/team.go b/models/organization/team.go
 index 10a444372f..93f646e505 100644
@@ -34,6 +34,19 @@ index 10a444372f..93f646e505 100644
 +
 +	return smallTeams, nil
 +}
+diff --git a/routers/web/repo/issue_page_meta.go b/routers/web/repo/issue_page_meta.go
+index 955f7dfede..176c8c10db 100644
+--- a/routers/web/repo/issue_page_meta.go
++++ b/routers/web/repo/issue_page_meta.go
+@@ -417,7 +417,7 @@ func (d *IssuePageMetaData) retrieveReviewersData(ctx *context.Context) {
+ 			return
+ 		}
+ 
+-		teamReviewers, err = issue_service.GetReviewerTeams(ctx, repo)
++		teamReviewers, err = organization.FilterLargeTeams(issue_service.GetReviewerTeams(ctx, repo))
+ 		if err != nil {
+ 			ctx.ServerErrorAuto(err)
+ 			return
 diff --git a/routers/web/shared/mention/mention.go b/routers/web/shared/mention/mention.go
 index df2826ae42..bbeda69cf9 100644
 --- a/routers/web/shared/mention/mention.go
@@ -50,26 +63,6 @@ index df2826ae42..bbeda69cf9 100644
  	}
  	if err != nil {
  		return err
-diff --git a/services/pull/reviewer.go b/services/pull/reviewer.go
-index dcd56b3f63..4d4e37da35 100644
---- a/services/pull/reviewer.go
-+++ b/services/pull/reviewer.go
-@@ -68,3 +68,15 @@ func GetReviewers(ctx context.Context, repo *repo_model.Repository, doerID, post
- 
- 	return users, nil
- }
-+
-+// GetReviewerTeams get all teams can be requested to review
-+func GetReviewerTeams(ctx context.Context, repo *repo_model.Repository) ([]*organization.Team, error) {
-+	if err := repo.LoadOwner(ctx); err != nil {
-+		return nil, err
-+	}
-+	if !repo.Owner.IsOrganization() {
-+		return nil, nil
-+	}
-+
-+	return organization.FilterLargeTeams(organization.GetTeamsWithAccessToAnyRepoUnit(ctx, repo.OwnerID, repo.ID, perm.AccessModeRead, unit.TypePullRequests))
-+}
 -- 
 2.56.1
 

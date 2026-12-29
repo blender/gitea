@@ -1,0 +1,25 @@
+From 865846bde4066dcf5eab7f572038772907099c9d Mon Sep 17 00:00:00 2001
+From: Bart van der Braak <bart@blender.org>
+Date: Tue, 29 Dec 2026 18:36:49 +0100
+Subject: [PATCH] BLENDER: Fix `GetIssuesAllCommitStatus()` arguments
+
+---
+ routers/web/user/home_overview.go | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/routers/web/user/home_overview.go b/routers/web/user/home_overview.go
+index 90f05abed6..0ba32f3eff 100644
+--- a/routers/web/user/home_overview.go
++++ b/routers/web/user/home_overview.go
+@@ -154,7 +154,7 @@ func prepareDashboardOverview(ctx *context.Context, ctxUser *user_model.User) {
+ 		ctx.ServerErrorAuto(err)
+ 		return
+ 	}
+-	commitStatuses, lastStatus, err := pull_service.GetIssuesAllCommitStatus(ctx, ctx.Doer, all) // also loads the repositories
++	commitStatuses, lastStatus, err := pull_service.GetIssuesAllCommitStatus(ctx, ctx.Doer, all, true) // also loads the repositories
+ 	if err != nil {
+ 		ctx.ServerErrorAuto(err)
+ 		return
+-- 
+2.56.1
+

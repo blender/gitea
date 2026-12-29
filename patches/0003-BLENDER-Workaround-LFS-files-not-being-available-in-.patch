@@ -1,21 +1,21 @@
-From 167c674aa7c773852ba03ba2a2c7497d501c866b Mon Sep 17 00:00:00 2001
+From e1c338a0043769212c9b8ca236e591ddfdb24f6f Mon Sep 17 00:00:00 2001
 From: Brecht Van Lommel <brecht@blender.org>
 Date: Fri, 10 May 2024 13:32:53 +0200
-Subject: [PATCH 03/22] BLENDER: Workaround LFS files not being available in
+Subject: [PATCH 03/19] BLENDER: Workaround LFS files not being available in
  pull requests
 
 Patch taken from issue number 17715, associating the LFS pointer when the
 file is downloaded.
 ---
  models/git/lfs.go      |  2 +-
- services/lfs/server.go | 20 ++++++++++++++++++++
- 2 files changed, 21 insertions(+), 1 deletion(-)
+ services/lfs/server.go | 28 ++++++++++++++++++++++++++++
+ 2 files changed, 29 insertions(+), 1 deletion(-)
 
 diff --git a/models/git/lfs.go b/models/git/lfs.go
-index c5018cb398..62e6456374 100644
+index 1f3ff287b2..1abdd35cff 100644
 --- a/models/git/lfs.go
 +++ b/models/git/lfs.go
-@@ -191,7 +191,7 @@ func CountLFSMetaObjects(ctx context.Context, repoID int64) (int64, error) {
+@@ -209,7 +209,7 @@ func CountLFSMetaObjects(ctx context.Context, repoID int64) (int64, error) {
  
  // LFSObjectAccessible checks if a provided Oid is accessible to the user
  func LFSObjectAccessible(ctx context.Context, user *user_model.User, oid string) (bool, error) {
@@ -25,36 +25,44 @@ index c5018cb398..62e6456374 100644
  		return count > 0, err
  	}
 diff --git a/services/lfs/server.go b/services/lfs/server.go
-index 8c7de2ccb6..e4531408e2 100644
+index 025521f6bd..4bd810403e 100644
 --- a/services/lfs/server.go
 +++ b/services/lfs/server.go
-@@ -276,6 +276,26 @@ func BatchHandler(ctx *context.Context) {
+@@ -275,6 +275,34 @@ func BatchHandler(ctx *context.Context) {
  			responseObject = buildObjectResponse(rc, p, false, !exists, err)
  		} else {
  			var err *lfs_module.ObjectError
-+
-+			if exists && meta == nil {
-+				accessible, accessibleErr := git_model.LFSObjectAccessible(ctx, ctx.Doer, p.Oid)
-+				if accessibleErr != nil {
-+					log.Error("Unable to check if LFS MetaObject [%s] is accessible. Error: %v", p.Oid, err)
++			// BLENDER: allow objects that exist in the content store but have no
++			// MetaObject for this repository (e.g. LFS files in pull requests) to be
++			// served to users who are allowed to access them.
++			if meta == nil {
++				storeExists, storeErr := contentStore.Exists(p)
++				if storeErr != nil {
++					log.Error("Unable to check if LFS OID[%s] exists for %s/%s. Error: %v", p.Oid, rc.User, rc.Repo, storeErr)
 +					writeStatus(ctx, http.StatusInternalServerError)
 +					return
 +				}
-+				if accessible {
-+					_, newMetaObjErr := git_model.NewLFSMetaObject(ctx, repository.ID, p)
-+					if newMetaObjErr != nil {
-+						log.Error("Unable to create LFS MetaObject [%s] for %s/%s. Error: %v", p.Oid, rc.User, rc.Repo, err)
++				if storeExists {
++					accessible, accessibleErr := git_model.LFSObjectAccessible(ctx, ctx.Doer, p.Oid)
++					if accessibleErr != nil {
++						log.Error("Unable to check if LFS MetaObject [%s] is accessible. Error: %v", p.Oid, accessibleErr)
 +						writeStatus(ctx, http.StatusInternalServerError)
 +						return
 +					}
-+				} else {
-+					exists = false
++					if accessible {
++						if _, newMetaObjErr := git_model.NewLFSMetaObject(ctx, repository.ID, p); newMetaObjErr != nil {
++							log.Error("Unable to create LFS MetaObject [%s] for %s/%s. Error: %v", p.Oid, rc.User, rc.Repo, newMetaObjErr)
++							writeStatus(ctx, http.StatusInternalServerError)
++							return
++						}
++						exists = true
++					}
 +				}
 +			}
 +
- 			if !exists || meta == nil {
+ 			if !exists {
  				err = &lfs_module.ObjectError{
  					Code:    http.StatusNotFound,
 -- 
-2.53.0
+2.56.1
 

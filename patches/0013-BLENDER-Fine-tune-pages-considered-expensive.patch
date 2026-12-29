@@ -1,21 +1,20 @@
-From 6f11f5cba2a529300fe04d11794dee108e5ecac0 Mon Sep 17 00:00:00 2001
+From b873614cbae440b01f7a3b75702c7c9872b06e77 Mon Sep 17 00:00:00 2001
 From: Brecht Van Lommel <brecht@blender.org>
 Date: Thu, 12 Jun 2025 14:43:47 +0200
-Subject: [PATCH 15/22] BLENDER: Fine tune pages considered expensive
+Subject: [PATCH 13/19] BLENDER: Fine tune pages considered expensive
 
 ---
- routers/common/blockexpensive.go | 25 +++++++++++++------------
- 1 file changed, 13 insertions(+), 12 deletions(-)
+ routers/common/blockexpensive.go | 18 ++++++++++++++----
+ 1 file changed, 14 insertions(+), 4 deletions(-)
 
 diff --git a/routers/common/blockexpensive.go b/routers/common/blockexpensive.go
-index 62cb1c7050..0936213fd9 100644
+index 1285f2be35..7f3db3b74b 100644
 --- a/routers/common/blockexpensive.go
 +++ b/routers/common/blockexpensive.go
-@@ -41,25 +41,26 @@ func isRoutePathExpensive(routePattern string) bool {
- 
- 	expensivePaths := []string{
- 		// code related
--		"/{username}/{reponame}/archive/",
+@@ -45,13 +45,17 @@ func isRoutePathExpensive(routePattern string) bool {
+ 		// media and raw endpoints are for single file accesses and useful for rendering README images, not that expensive
+ 		// the single file endpoints won't be accessed by crawlers as long as the commits/files endpoints are protected from crawlers
+ 		"/{username}/{reponame}/archive/",
 +		// "/{username}/{reponame}/archive/",
  		"/{username}/{reponame}/blame/",
 -		"/{username}/{reponame}/commit/",
@@ -23,26 +22,26 @@ index 62cb1c7050..0936213fd9 100644
 +		// "/{username}/{reponame}/commit/",
 +		// "/{username}/{reponame}/commits/",
  		"/{username}/{reponame}/compare/",
--		"/{username}/{reponame}/graph",
--		"/{username}/{reponame}/media/",
--		"/{username}/{reponame}/raw/",
+ 		"/{username}/{reponame}/graph",
 +		// "/{username}/{reponame}/graph",
 +		// "/{username}/{reponame}/media/",
 +		// "/{username}/{reponame}/raw/",
  		"/{username}/{reponame}/rss/branch/",
 -		"/{username}/{reponame}/src/",
 +		// "/{username}/{reponame}/src/",
-+		"/{username}/{reponame}/compare/",
  
  		// issue & PR related (no trailing slash)
--		"/{username}/{reponame}/issues",
--		"/{username}/{reponame}/{type:issues}",
--		"/{username}/{reponame}/pulls",
--		"/{username}/{reponame}/{type:pulls}",
+ 		// because it would cause heavy database queries, and PR pages need to load a lot of git data
+@@ -59,9 +63,15 @@ func isRoutePathExpensive(routePattern string) bool {
+ 		"/{username}/{reponame}/{type:issues}",
+ 		"/{username}/{reponame}/pulls",
+ 		"/{username}/{reponame}/{type:pulls}",
++=======
 +		// "/{username}/{reponame}/issues",
 +		// "/{username}/{reponame}/{type:issues}",
 +		// "/{username}/{reponame}/pulls",
 +		// "/{username}/{reponame}/{type:pulls}",
++>>>>>>> BLENDER: Fine tune pages considered expensive
  
  		// wiki
 -		"/{username}/{reponame}/wiki/",
@@ -51,5 +50,5 @@ index 62cb1c7050..0936213fd9 100644
  		// activity
  		"/{username}/{reponame}/activity/",
 -- 
-2.53.0
+2.56.1
 

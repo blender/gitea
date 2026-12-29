@@ -1,19 +1,19 @@
-From 60bce395b43fb0561418c800f36475c69c580d5b Mon Sep 17 00:00:00 2001
+From c710f0c5d7f852165b2efa764b16c6b7118724bf Mon Sep 17 00:00:00 2001
 From: Brecht Van Lommel <brecht@blender.org>
 Date: Fri, 10 May 2024 13:58:05 +0200
-Subject: [PATCH 05/21] BLENDER: Support both exclusive and non-exclusive scope
+Subject: [PATCH 05/19] BLENDER: Support both exclusive and non-exclusive scope
  for labels
 
 ---
  models/issues/label.go                       | 15 ++++++++++-----
  modules/templates/util_render.go             |  2 +-
- templates/repo/issue/filter_actions.tmpl     | 10 +++++-----
+ templates/repo/issue/filter_actions.tmpl     | 11 ++++++-----
  templates/repo/issue/filter_item_label.tmpl  | 10 +++++-----
  templates/repo/issue/sidebar/label_list.tmpl | 14 ++++++++------
- 5 files changed, 29 insertions(+), 22 deletions(-)
+ 5 files changed, 30 insertions(+), 22 deletions(-)
 
 diff --git a/models/issues/label.go b/models/issues/label.go
-index 24ca9d8c1c..252ca5a0d3 100644
+index 0f6bbef478..054c77cb04 100644
 --- a/models/issues/label.go
 +++ b/models/issues/label.go
 @@ -181,11 +181,8 @@ func (l *Label) BelongsToRepo() bool {
@@ -46,10 +46,10 @@ index 24ca9d8c1c..252ca5a0d3 100644
  // Labels are grouped by their exclusive scope, and labels within the same scope
  // are sorted by their exclusive order, where unordered labels (order 0) come last.
 diff --git a/modules/templates/util_render.go b/modules/templates/util_render.go
-index 42b195f7cb..0b24072395 100644
+index 02a4621ac1..adfe9adeda 100644
 --- a/modules/templates/util_render.go
 +++ b/modules/templates/util_render.go
-@@ -105,7 +105,7 @@ func (ut *RenderUtils) RenderLabel(label *issues_model.Label) template.HTML {
+@@ -132,7 +132,7 @@ func (ut *RenderUtils) RenderLabel(label *issues_model.Label) template.HTML {
  	locale := ut.locale()
  	var extraCSSClasses string
  	textColor := util.ContrastColor(label.Color)
@@ -59,10 +59,10 @@ index 42b195f7cb..0b24072395 100644
  
  	if label.IsArchived() {
 diff --git a/templates/repo/issue/filter_actions.tmpl b/templates/repo/issue/filter_actions.tmpl
-index 28af2cd0ba..deac7d0cd5 100644
+index f9697e5d61..8878fdeb9e 100644
 --- a/templates/repo/issue/filter_actions.tmpl
 +++ b/templates/repo/issue/filter_actions.tmpl
-@@ -22,15 +22,15 @@
+@@ -26,15 +26,16 @@
  				<div class="item issue-action" data-action="clear" data-url="{{$.RepoLink}}/issues/labels">
  					{{ctx.Locale.Tr "repo.issues.new.clear_labels"}}
  				</div>
@@ -76,15 +76,16 @@ index 28af2cd0ba..deac7d0cd5 100644
  						<div class="divider"></div>
  					{{end}}
 -					{{$previousExclusiveScope = $exclusiveScope}}
++
 +					{{$previousScope = $scope}}
- 					<div class="item issue-action flex-left-right" data-action="toggle" data-element-id="{{.ID}}" data-url="{{$.RepoLink}}/issues/labels">
+ 					<div class="item issue-action" data-action="toggle" data-element-id="{{.ID}}" data-url="{{$.RepoLink}}/issues/labels">
 -						{{if SliceUtils.Contains $.SelLabelIDs .ID}}{{svg (Iif $exclusiveScope "octicon-dot-fill" "octicon-check")}}{{end}} {{ctx.RenderUtils.RenderLabel .}}
 +						{{if SliceUtils.Contains $.SelLabelIDs .ID}}{{svg (Iif .ExclusiveScope "octicon-dot-fill" "octicon-check")}}{{end}} {{ctx.RenderUtils.RenderLabel .}}
  						{{template "repo/issue/labels/label_archived" .}}
  					</div>
  				{{end}}
 diff --git a/templates/repo/issue/filter_item_label.tmpl b/templates/repo/issue/filter_item_label.tmpl
-index 04c3605a6a..f0bffcd155 100644
+index e3178b6944..0790a2166f 100644
 --- a/templates/repo/issue/filter_item_label.tmpl
 +++ b/templates/repo/issue/filter_item_label.tmpl
 @@ -26,19 +26,19 @@
@@ -113,7 +114,7 @@ index 04c3605a6a..f0bffcd155 100644
  				{{ctx.RenderUtils.RenderLabel .}}
  				<p class="tw-ml-auto">{{template "repo/issue/labels/label_archived" .}}</p>
 diff --git a/templates/repo/issue/sidebar/label_list.tmpl b/templates/repo/issue/sidebar/label_list.tmpl
-index 3eb7ba8d7a..86c847f977 100644
+index cd20928570..d43a756501 100644
 --- a/templates/repo/issue/sidebar/label_list.tmpl
 +++ b/templates/repo/issue/sidebar/label_list.tmpl
 @@ -20,23 +20,25 @@
@@ -149,5 +150,5 @@ index 3eb7ba8d7a..86c847f977 100644
  					{{end}}
  				</div>
 -- 
-2.55.0
+2.56.1
 

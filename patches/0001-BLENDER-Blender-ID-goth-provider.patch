@@ -1,7 +1,7 @@
-From 3816e01a082f9b28ec782f1ab714f5754f3ab436 Mon Sep 17 00:00:00 2001
+From 56787b509b6d439eaa830783e65a742524090d2f Mon Sep 17 00:00:00 2001
 From: Brecht Van Lommel <brecht@blender.org>
 Date: Fri, 10 May 2024 13:28:51 +0200
-Subject: [PATCH 01/22] BLENDER: Blender ID goth provider
+Subject: [PATCH 01/19] BLENDER: Blender ID goth provider
 
 Provider authored by Matti Ranta and Arnd Marijnissen.
 ---
@@ -25,10 +25,10 @@ Provider authored by Matti Ranta and Arnd Marijnissen.
  create mode 100644 services/auth/source/oauth2/blenderid/session_test.go
 
 diff --git a/go.mod b/go.mod
-index 1f2e923ce2..45d6b9cb97 100644
+index 052d3870fb..c6a97e311f 100644
 --- a/go.mod
 +++ b/go.mod
-@@ -223,6 +223,7 @@ require (
+@@ -188,6 +188,7 @@ require (
  	github.com/minio/minlz v1.1.1 // indirect
  	github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd // indirect
  	github.com/modern-go/reflect2 v1.0.2 // indirect
@@ -37,10 +37,10 @@ index 1f2e923ce2..45d6b9cb97 100644
  	github.com/mschoch/smat v0.2.0 // indirect
  	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
 diff --git a/go.sum b/go.sum
-index 34ab2024ed..7bdd83e4e9 100644
+index 6b31112b6f..74bb76f4ae 100644
 --- a/go.sum
 +++ b/go.sum
-@@ -545,6 +545,9 @@ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd h1:TRLaZ9cD/w
+@@ -420,6 +420,9 @@ github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd h1:TRLaZ9cD/w
  github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
  github.com/modern-go/reflect2 v1.0.2 h1:xBagoLtFs94CBntxluKeaWgTMpvLxC4ur3nMaC9Gz0M=
  github.com/modern-go/reflect2 v1.0.2/go.mod h1:yWuevngMOJpCy52FWWMvUC8ws7m/LJsjYzDa0/r8luk=
@@ -49,7 +49,7 @@ index 34ab2024ed..7bdd83e4e9 100644
 +github.com/mozillazg/go-unidecode v0.2.0/go.mod h1:zB48+/Z5toiRolOZy9ksLryJ976VIwmDmpQ2quyt1aA=
  github.com/mrjones/oauth v0.0.0-20190623134757-126b35219450 h1:j2kD3MT1z4PXCiUllUJF9mWUESr9TWKS7iEKsQ/IipM=
  github.com/mrjones/oauth v0.0.0-20190623134757-126b35219450/go.mod h1:skjdDftzkFALcuGzYSklqYd8gvat6F1gZJ4YPVbkZpM=
- github.com/mschoch/smat v0.0.0-20160514031455-90eadee771ae/go.mod h1:qAyveg+e4CE+eKJXWVjKXM4ck2QobLqTDytGJbLLhJg=
+ github.com/mschoch/smat v0.2.0 h1:8imxQsjDm8yFEAVBe7azKmKSgzSkZXDuKkSq9374khM=
 diff --git a/public/assets/img/blenderid.png b/public/assets/img/blenderid.png
 new file mode 100644
 index 0000000000..e69de29bb2
@@ -595,5 +595,5 @@ index e9e8df02ea..4e73aa5c6f 100644
  
  const ProviderNameAwsCognito = "aws-cognito"
 -- 
-2.53.0
+2.56.1
 

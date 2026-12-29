@@ -1,0 +1,56 @@
+From 97d29fc4df75b0b082d2f74ed90248091df980e2 Mon Sep 17 00:00:00 2001
+From: Oleg Komarov <oleg@blender.org>
+Date: Wed, 2 Apr 2025 17:30:05 +0200
+Subject: [PATCH 11/19] BLENDER: Sync user badges on sign-in
+
+Don't escalate any errors, only log them, to avoid breaking sign-in.
+---
+ routers/web/auth/oauth.go | 25 +++++++++++++++++++++++++
+ 1 file changed, 25 insertions(+)
+
+diff --git a/routers/web/auth/oauth.go b/routers/web/auth/oauth.go
+index 451514da97..efc331e56d 100644
+--- a/routers/web/auth/oauth.go
++++ b/routers/web/auth/oauth.go
+@@ -363,6 +363,24 @@ func oauth2UpdateAvatarIfNeed(ctx *context.Context, avatarURL string, u *user_mo
+ 	}
+ }
+ 
++// BLENDER: sync user badges
++func updateBadgesIfNeed(ctx *context.Context, rawData map[string]any, u *user_model.User) error {
++	blenderIDBadges, has := rawData["badges"]
++	if !has {
++		return nil
++	}
++	remoteBadgesMap, ok := blenderIDBadges.(map[string]any)
++	if !ok {
++		return fmt.Errorf("unexpected format of remote badges payload: %+v", blenderIDBadges)
++	}
++
++	remoteBadges := make([]*user_model.Badge, 0, len(remoteBadgesMap))
++	for slug := range remoteBadgesMap {
++		remoteBadges = append(remoteBadges, &user_model.Badge{Slug: slug})
++	}
++	return user_service.UpdateBadgesBestEffort(ctx, u, remoteBadges)
++}
++
+ func (pending *pendingOAuth2) apply(ctx *context.Context, user *user_model.User) error {
+ 	source, err := pending.oauth2Source(ctx)
+ 	if err != nil {
+@@ -382,6 +400,13 @@ func (pending *pendingOAuth2) apply(ctx *context.Context, user *user_model.User)
+ func oauth2SignInApply(ctx *context.Context, source *oauth2.Source, u *user_model.User, gothUser goth.User) error {
+ 	oauth2SignInSync(ctx, source, u, &gothUser)
+ 
++	// BLENDER: sync user badges
++	// Don't escalate any errors, only log them:
++	// we don't want to break login process due to errors in badges sync
++	if err := updateBadgesIfNeed(ctx, gothUser.RawData, u); err != nil {
++		log.Error("Failed to update user badges for %s: %v", u.LoginName, err)
++	}
++
+ 	// HINT: OAUTH-AUTO-SYNC-USER-ACTIVATION: see services/auth/source/oauth2/source_sync.go
+ 	// Reactivate user only if they were disabled by the OAuth2 auto sync cron (invalid_grant),
+ 	// which clears AccessToken/RefreshToken/ExpiresAt on the ExternalLoginUser row
+-- 
+2.56.1
+

@@ -1,4 +1,4 @@
-From 93ad28cc20831c41c9bd9b7c430099207fef1096 Mon Sep 17 00:00:00 2001
+From 6cd190c8ad48a3e8dc931f85a020dbe46d753030 Mon Sep 17 00:00:00 2001
 From: Brecht Van Lommel <brecht@blender.org>
 Date: Fri, 10 May 2024 14:04:49 +0200
 Subject: [PATCH 07/19] BLENDER: Always login with Blender ID, unless

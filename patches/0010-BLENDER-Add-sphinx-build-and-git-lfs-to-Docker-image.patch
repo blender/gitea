@@ -1,4 +1,4 @@
-From fcc6f91cc00ce4538faef730bbde9091084d09ec Mon Sep 17 00:00:00 2001
+From c6714bb190ee8569423c172cdf72d60f7b3e78c9 Mon Sep 17 00:00:00 2001
 From: Bart van der Braak <bart@blender.org>
 Date: Wed, 4 Dec 2024 15:29:10 +0100
 Subject: [PATCH 10/19] BLENDER: Add `sphinx-build` and `git-lfs` to Docker

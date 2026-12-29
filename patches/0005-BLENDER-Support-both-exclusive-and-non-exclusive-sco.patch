@@ -1,4 +1,4 @@
-From c710f0c5d7f852165b2efa764b16c6b7118724bf Mon Sep 17 00:00:00 2001
+From aacc14807bb74dab6906f8fa16256f6fe46ee508 Mon Sep 17 00:00:00 2001
 From: Brecht Van Lommel <brecht@blender.org>
 Date: Fri, 10 May 2024 13:58:05 +0200
 Subject: [PATCH 05/19] BLENDER: Support both exclusive and non-exclusive scope

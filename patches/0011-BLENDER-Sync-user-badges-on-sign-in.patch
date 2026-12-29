@@ -1,22 +1,22 @@
-From 3eb1b0239353ce1634af6231f03e99593ab9c173 Mon Sep 17 00:00:00 2001
+From 8d366d0ae35c6485a1edb1301e937c772fdb74e4 Mon Sep 17 00:00:00 2001
 From: Oleg Komarov <oleg@blender.org>
 Date: Wed, 2 Apr 2025 17:30:05 +0200
 Subject: [PATCH 11/19] BLENDER: Sync user badges on sign-in
 
 Don't escalate any errors, only log them, to avoid breaking sign-in.
 ---
- routers/web/auth/oauth.go   | 26 ++++++++++++
+ routers/web/auth/oauth.go   | 25 ++++++++++++
  services/user/badge.go      | 55 ++++++++++++++++++++++++++
  services/user/badge_test.go | 79 +++++++++++++++++++++++++++++++++++++
- 3 files changed, 160 insertions(+)
+ 3 files changed, 159 insertions(+)
  create mode 100644 services/user/badge.go
  create mode 100644 services/user/badge_test.go
 
 diff --git a/routers/web/auth/oauth.go b/routers/web/auth/oauth.go
-index b805d12808..7fde49dc41 100644
+index 451514da97..efc331e56d 100644
 --- a/routers/web/auth/oauth.go
 +++ b/routers/web/auth/oauth.go
-@@ -355,8 +355,34 @@ func oauth2UpdateAvatarIfNeed(ctx *context.Context, avatarURL string, u *user_mo
+@@ -363,6 +363,24 @@ func oauth2UpdateAvatarIfNeed(ctx *context.Context, avatarURL string, u *user_mo
  	}
  }
  
@@ -38,12 +38,13 @@ index b805d12808..7fde49dc41 100644
 +	return user_service.UpdateBadgesBestEffort(ctx, u, remoteBadges)
 +}
 +
-func (pending *pendingOAuth2) apply(ctx *context.Context, user *user_model.User) error {
-	source, err := pending.oauth2Source(ctx)
-	if err != nil {
+ func (pending *pendingOAuth2) apply(ctx *context.Context, user *user_model.User) error {
+ 	source, err := pending.oauth2Source(ctx)
+ 	if err != nil {
 @@ -382,6 +400,13 @@ func (pending *pendingOAuth2) apply(ctx *context.Context, user *user_model.User)
-func oauth2SignInApply(ctx *context.Context, source *oauth2.Source, u *user_model.User, gothUser goth.User) error {
-	oauth2SignInSync(ctx, source, u, &gothUser)
+ func oauth2SignInApply(ctx *context.Context, source *oauth2.Source, u *user_model.User, gothUser goth.User) error {
+ 	oauth2SignInSync(ctx, source, u, &gothUser)
+ 
 +	// BLENDER: sync user badges
 +	// Don't escalate any errors, only log them:
 +	// we don't want to break login process due to errors in badges sync
@@ -201,5 +202,5 @@ index 0000000000..43e7f07b5b
 +	}
 +}
 -- 
-2.53.0
+2.56.1
 

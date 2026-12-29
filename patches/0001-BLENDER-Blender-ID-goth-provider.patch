@@ -1,4 +1,4 @@
-From 56787b509b6d439eaa830783e65a742524090d2f Mon Sep 17 00:00:00 2001
+From 9c95e8614af7d719585d12ae5cca6a61d1451709 Mon Sep 17 00:00:00 2001
 From: Brecht Van Lommel <brecht@blender.org>
 Date: Fri, 10 May 2024 13:28:51 +0200
 Subject: [PATCH 01/19] BLENDER: Blender ID goth provider

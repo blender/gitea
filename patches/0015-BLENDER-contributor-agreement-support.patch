@@ -1,4 +1,4 @@
-From b9955c20537ea62783c7015b58551266b8d79217 Mon Sep 17 00:00:00 2001
+From 49476d5b336620f7f1049c4cc2f1f1d1635c92d7 Mon Sep 17 00:00:00 2001
 From: Oleg Komarov <oleg@blender.org>
 Date: Wed, 28 Jan 2026 12:35:38 +0100
 Subject: [PATCH 15/19] BLENDER: contributor agreement support

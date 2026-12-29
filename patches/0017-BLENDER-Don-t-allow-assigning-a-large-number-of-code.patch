@@ -1,4 +1,4 @@
-From 2afa6f072e8a02c6ff99d6bab69050d9221110c4 Mon Sep 17 00:00:00 2001
+From be5a6fc59479b4abd91bf32f9c9b065c7c8e1267 Mon Sep 17 00:00:00 2001
 From: Brecht Van Lommel <brecht@blender.org>
 Date: Fri, 13 Mar 2026 20:00:09 +0100
 Subject: [PATCH 17/19] BLENDER: Don't allow assigning a large number of code

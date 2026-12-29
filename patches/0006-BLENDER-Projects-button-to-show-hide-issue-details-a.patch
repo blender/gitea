@@ -1,4 +1,4 @@
-From d076a5f15c829b2ed785a2f93f4b23e1e105f9de Mon Sep 17 00:00:00 2001
+From 807b8adbd2bd4dc51a41b8e2a3b667d36a2bdbad Mon Sep 17 00:00:00 2001
 From: Brecht Van Lommel <brecht@blender.org>
 Date: Thu, 23 Oct 2025 20:18:11 +0200
 Subject: [PATCH 06/19] BLENDER: Projects: button to show/hide issue details

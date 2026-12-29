@@ -1,4 +1,4 @@
-From e1c338a0043769212c9b8ca236e591ddfdb24f6f Mon Sep 17 00:00:00 2001
+From 5955ce658d67641b79586104644496a655b14913 Mon Sep 17 00:00:00 2001
 From: Brecht Van Lommel <brecht@blender.org>
 Date: Fri, 10 May 2024 13:32:53 +0200
 Subject: [PATCH 03/19] BLENDER: Workaround LFS files not being available in

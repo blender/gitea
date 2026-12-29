@@ -1,4 +1,4 @@
-From 8962004fc67a81928e2eaf14a97b20ab3182ba7e Mon Sep 17 00:00:00 2001
+From 764c5f45b78bba394c90cbc121c91858ec818e18 Mon Sep 17 00:00:00 2001
 From: Brecht Van Lommel <brecht@blender.org>
 Date: Fri, 10 May 2024 14:05:47 +0200
 Subject: [PATCH 08/19] BLENDER: Allow non-local users to be renamed

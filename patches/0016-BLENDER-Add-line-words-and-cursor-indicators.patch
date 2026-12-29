@@ -1,4 +1,4 @@
-From 5edc1694d9c0d9b158460e663e565cd17652d8cc Mon Sep 17 00:00:00 2001
+From aeb826b0ceed8ed08cf6d02407af6aa5e8375654 Mon Sep 17 00:00:00 2001
 From: Bart van der Braak <bart@vanderbraak.nl>
 Date: Fri, 13 Feb 2026 17:13:05 +0100
 Subject: [PATCH 16/19] BLENDER: Add line, words and cursor indicators

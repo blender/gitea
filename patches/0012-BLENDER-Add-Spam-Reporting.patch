@@ -1,4 +1,4 @@
-From 4faaf2cb0aa2c6628ecbeca79c06e8f0de5859a3 Mon Sep 17 00:00:00 2001
+From 5a801925378e2aefb0ef87cd54c570ce98957cb3 Mon Sep 17 00:00:00 2001
 From: Oleg Komarov <oleg@blender.org>
 Date: Fri, 11 Apr 2025 16:57:54 +0200
 Subject: [PATCH 12/19] BLENDER: Add Spam Reporting
@@ -19,11 +19,11 @@ a new "pending spam reports" indicator in the header for admins.
  services/user/spamreport_test.go              |  93 ++++++++
  templates/admin/navbar.tmpl                   |   5 +-
  templates/admin/spamreports/list.tmpl         |  94 ++++++++
- templates/base/head_navbar_icons.tmpl         |  16 ++
+ templates/base/head_navbar_icons.tmpl         |  10 +
  templates/shared/user/profile_big_avatar.tmpl |  14 ++
  .../shared/user/purgespammer_user_dialog.tmpl |  14 ++
  .../shared/user/spamreport_user_dialog.tmpl   |  14 ++
- 15 files changed, 857 insertions(+), 1 deletion(-)
+ 15 files changed, 851 insertions(+), 1 deletion(-)
  create mode 100644 models/user/spamreport.go
  create mode 100644 routers/web/admin/spamreports.go
  create mode 100644 routers/web/user/setting/spamreport.go
@@ -993,10 +993,10 @@ index 0000000000..af99e44a3a
 +
 +{{template "admin/layout_footer" .}}
 diff --git a/templates/base/head_navbar_icons.tmpl b/templates/base/head_navbar_icons.tmpl
-index cac9b2c332..dfda6bcbd6 100644
+index cac9b2c332..c35cea3f88 100644
 --- a/templates/base/head_navbar_icons.tmpl
 +++ b/templates/base/head_navbar_icons.tmpl
-@@ -37,10 +37,26 @@
+@@ -37,6 +37,16 @@
  	{{end}}
  
  	{{$notificationUnreadCount := call $data.GetNotificationUnreadCount -}}
@@ -1013,16 +1013,6 @@ index cac9b2c332..dfda6bcbd6 100644
  	<a class="item" href="{{AppSubUrl}}/notifications" data-tooltip-content="{{ctx.Locale.Tr "notifications"}}" data-shortcut-keys="g n">
  		<div class="tw-relative flex-text-block">
  			{{svg "octicon-bell"}}
- 			<span class="notification_count{{if not $notificationUnreadCount}} tw-hidden{{end}}">{{$notificationUnreadCount}}</span>
- 		</div>
- 	</a>
-+{{end}}
-+		<div class="tw-relative flex-text-block">
-+			{{svg "octicon-bell"}}
-+			<span class="notification_count{{if not $notificationUnreadCount}} tw-hidden{{end}}">{{$notificationUnreadCount}}</span>
-+		</div>
-+	</a>
- {{end}}
 diff --git a/templates/shared/user/profile_big_avatar.tmpl b/templates/shared/user/profile_big_avatar.tmpl
 index 604b3c450f..cb064a85d2 100644
 --- a/templates/shared/user/profile_big_avatar.tmpl
@@ -1052,44 +1042,44 @@ index 604b3c450f..cb064a85d2 100644
 +{{template "shared/user/spamreport_user_dialog" .}}
 diff --git a/templates/shared/user/purgespammer_user_dialog.tmpl b/templates/shared/user/purgespammer_user_dialog.tmpl
 new file mode 100644
-index 0000000000..77960ae49e
+index 0000000000..f159b8d9d5
 --- /dev/null
 +++ b/templates/shared/user/purgespammer_user_dialog.tmpl
 @@ -0,0 +1,14 @@
-+<div class="ui small modal" id="purgespammer-user-modal">
++<dialog class="modal-dialog" id="purgespammer-user-modal">
 +	<div class="header">{{ctx.Locale.Tr "user.purgespammer.modal_title"}}</div>
 +	<div class="content">
 +		<div class="ui warning message">{{ctx.Locale.Tr "user.purgespammer.modal_info"}}</div>
 +		<form class="ui form modal-form" method="post">
 +			{{.CsrfTokenHtml}}
 +			<input type="hidden" name="username" class="modal-username" />
-+			<div class="text right actions">
-+				<button class="ui cancel button">{{ctx.Locale.Tr "cancel"}}</button>
-+				<button class="ui red button">{{ctx.Locale.Tr "user.purgespammer.modal_action"}}</button>
++			<div class="actions">
++				<button type="button" class="ui cancel button">{{ctx.Locale.Tr "cancel"}}</button>
++				<button type="submit" class="ui red button">{{ctx.Locale.Tr "user.purgespammer.modal_action"}}</button>
 +			</div>
 +		</form>
 +	</div>
-+</div>
++</dialog>
 diff --git a/templates/shared/user/spamreport_user_dialog.tmpl b/templates/shared/user/spamreport_user_dialog.tmpl
 new file mode 100644
-index 0000000000..e9015fd16c
+index 0000000000..372ef7d16c
 --- /dev/null
 +++ b/templates/shared/user/spamreport_user_dialog.tmpl
 @@ -0,0 +1,14 @@
-+<div class="ui small modal" id="spamreport-user-modal">
++<dialog class="modal-dialog" id="spamreport-user-modal">
 +	<div class="header">{{ctx.Locale.Tr "user.spamreport.modal_title"}}</div>
 +	<div class="content">
 +		<div class="ui warning message">{{ctx.Locale.Tr "user.spamreport.modal_info"}}</div>
 +		<form class="ui form modal-form" method="post">
 +			{{.CsrfTokenHtml}}
 +			<input type="hidden" name="username" class="modal-username" />
-+			<div class="text right actions">
-+				<button class="ui cancel button">{{ctx.Locale.Tr "cancel"}}</button>
-+				<button class="ui red button">{{ctx.Locale.Tr "user.spamreport.modal_action"}}</button>
++			<div class="actions">
++				<button type="button" class="ui cancel button">{{ctx.Locale.Tr "cancel"}}</button>
++				<button type="submit" class="ui red button">{{ctx.Locale.Tr "user.spamreport.modal_action"}}</button>
 +			</div>
 +		</form>
 +	</div>
-+</div>
++</dialog>
 -- 
 2.56.1
 

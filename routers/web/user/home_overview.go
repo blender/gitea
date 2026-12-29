@@ -154,7 +154,7 @@ func prepareDashboardOverview(ctx *context.Context, ctxUser *user_model.User) {
 		ctx.ServerErrorAuto(err)
 		return
 	}
-	commitStatuses, lastStatus, err := pull_service.GetIssuesAllCommitStatus(ctx, ctx.Doer, all) // also loads the repositories
+	commitStatuses, lastStatus, err := pull_service.GetIssuesAllCommitStatus(ctx, ctx.Doer, all, true) // also loads the repositories
 	if err != nil {
 		ctx.ServerErrorAuto(err)
 		return

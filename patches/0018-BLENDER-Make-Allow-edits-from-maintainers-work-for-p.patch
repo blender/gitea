@@ -143,7 +143,7 @@ index 4bd810403e..39d552cbad 100644
  	}
  
 +	var canAccess bool
-+	if requireWrite {
++	if accessMode == perm_model.AccessModeWrite && ctx.Doer != nil {
 +		canAccess = issues_model.CanMaintainerWriteToLFS(ctx, perm, repository.ID, ctx.Doer)
 +	} else {
 +		canAccess = perm.CanAccess(accessMode, unit.TypeCode)

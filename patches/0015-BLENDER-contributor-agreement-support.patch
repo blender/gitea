@@ -358,7 +358,7 @@ index 0000000000..7d6a18e458
 +			Types:         types,
 +		})
 +		if err != nil {
-+			ctx.ServerError("SearchUsers", err)
++			ctx.ServerErrorAuto(err)
 +			return
 +		}
 +		userIDs := make([]int64, 0, len(users))
@@ -370,7 +370,7 @@ index 0000000000..7d6a18e458
 +
 +	signedContributorAgreements, count, err := db.FindAndCount[user_model.SignedContributorAgreement](ctx, &opts)
 +	if err != nil {
-+		ctx.ServerError("SignedContributorAgreements", err)
++		ctx.ServerErrorAuto(err)
 +		return
 +	}
 +	ctx.Data["SignedContributorAgreements"] = signedContributorAgreements
@@ -379,7 +379,7 @@ index 0000000000..7d6a18e458
 +
 +	contributorAgreements, err := db.Find[user_model.ContributorAgreement](ctx, &user_model.FindContributorAgreementsOptions{ListOptions: db.ListOptionsAll})
 +	if err != nil {
-+		ctx.ServerError("FindContributorAgreements", err)
++		ctx.ServerErrorAuto(err)
 +		return
 +	}
 +	ctx.Data["ContributorAgreements"] = contributorAgreements
@@ -395,7 +395,7 @@ index 0000000000..7d6a18e458
 +	}
 +	userMap, err := user_model.GetUsersMapByIDs(ctx, userIDs)
 +	if err != nil {
-+		ctx.ServerError("GetUsersMapByIDs", err)
++		ctx.ServerErrorAuto(err)
 +		return
 +	}
 +	ctx.Data["UserMap"] = userMap
@@ -410,7 +410,7 @@ index 0000000000..7d6a18e458
 +
 +	contributorAgreements, err := db.Find[user_model.ContributorAgreement](ctx, &user_model.FindContributorAgreementsOptions{ListOptions: db.ListOptionsAll})
 +	if err != nil {
-+		ctx.ServerError("FindContributorAgreements", err)
++		ctx.ServerErrorAuto(err)
 +		return
 +	}
 +	ctx.Data["ContributorAgreements"] = contributorAgreements
@@ -433,14 +433,14 @@ index 0000000000..7d6a18e458
 +
 +	contributorAgreements, err := db.Find[user_model.ContributorAgreement](ctx, &user_model.FindContributorAgreementsOptions{ListOptions: db.ListOptionsAll})
 +	if err != nil {
-+		ctx.ServerError("FindContributorAgreements", err)
++		ctx.ServerErrorAuto(err)
 +		return
 +	}
 +	ctx.Data["ContributorAgreements"] = contributorAgreements
 +
 +	exists, err := db.ExistByID[user_model.ContributorAgreement](ctx, contributorAgreementID)
 +	if err != nil {
-+		ctx.ServerError("ExistByID", err)
++		ctx.ServerErrorAuto(err)
 +		return
 +	}
 +	if !exists {
@@ -466,7 +466,7 @@ index 0000000000..7d6a18e458
 +		UserIDs:                userIDs,
 +	})
 +	if err != nil {
-+		ctx.ServerError("FindSignedContributorAgreements", err)
++		ctx.ServerErrorAuto(err)
 +		return
 +	}
 +	if len(existingSCA) > 0 {
@@ -476,7 +476,7 @@ index 0000000000..7d6a18e458
 +		}
 +		existingUsers, err := user_model.GetUserByIDs(ctx, existingUserIDs)
 +		if err != nil {
-+			ctx.ServerError("GetUserByIDs", err)
++			ctx.ServerErrorAuto(err)
 +			return
 +		}
 +		existingUsernames := make([]string, len(existingUsers))
@@ -606,12 +606,12 @@ index 0000000000..b516e6a66c
 +func ContributorAgreements(ctx *gitea_context.Context) {
 +	contributorAgreements, err := db.Find[user_model.ContributorAgreement](ctx, &user_model.FindContributorAgreementsOptions{ListOptions: db.ListOptionsAll})
 +	if err != nil {
-+		ctx.ServerError("FindContributorAgreements", err)
++		ctx.ServerErrorAuto(err)
 +		return
 +	}
 +	signedContributorAgreements, err := db.Find[user_model.SignedContributorAgreement](ctx, &user_model.FindSignedContributorAgreementsOptions{UserID: ctx.Doer.ID})
 +	if err != nil {
-+		ctx.ServerError("FindSignedContributorAgreements", err)
++		ctx.ServerErrorAuto(err)
 +		return
 +	}
 +	id2sca := make(map[int64]*user_model.SignedContributorAgreement)
@@ -645,7 +645,7 @@ index 0000000000..b516e6a66c
 +	slug := ctx.PathParam("slug")
 +	ca, exist, err := db.Get[user_model.ContributorAgreement](ctx, builder.Eq{"slug": slug})
 +	if err != nil {
-+		ctx.ServerError("GetContributorAgreement", err)
++		ctx.ServerErrorAuto(err)
 +		return
 +	}
 +	if !exist {
@@ -658,7 +658,7 @@ index 0000000000..b516e6a66c
 +	// - or a re-trigger by the workflow conditions would be required.
 +	sca := user_model.SignedContributorAgreement{UserID: ctx.Doer.ID, ContributorAgreementID: ca.ID}
 +	if err := db.Insert(ctx, &sca); err != nil {
-+		ctx.ServerError("SignContributorAgreement", err)
++		ctx.ServerErrorAuto(err)
 +		return
 +	}
 +	// Check if there are any recent action run failures and trigger a re-run.

@@ -449,7 +449,7 @@ index 0000000000..7d6a18e458
 +		return
 +	}
 +
-+	userIDs, err := user_model.GetUserIDsByNames(ctx, usernames, false)
++	userIDs, err := user_model.GetRealDoerUserIDsByNames(ctx, usernames)
 +	if err != nil {
 +		if user_model.IsErrUserNotExist(err) {
 +			ctx.Data["Error"] = err

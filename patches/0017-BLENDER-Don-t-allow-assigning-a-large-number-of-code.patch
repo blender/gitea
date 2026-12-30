@@ -1,7 +1,7 @@
-From 46d03dc3c38b8257dbe4f6686b034d57ab1f2d45 Mon Sep 17 00:00:00 2001
+From be5a6fc59479b4abd91bf32f9c9b065c7c8e1267 Mon Sep 17 00:00:00 2001
 From: Brecht Van Lommel <brecht@blender.org>
 Date: Fri, 13 Mar 2026 20:00:09 +0100
-Subject: [PATCH 21/22] BLENDER: Don't allow assigning a large number of code
+Subject: [PATCH 17/19] BLENDER: Don't allow assigning a large number of code
  owners
 
 To avoid accidentally spamming many developers with a wrong rebase or
@@ -11,10 +11,10 @@ target branch.
  1 file changed, 6 insertions(+)
 
 diff --git a/services/issue/pull.go b/services/issue/pull.go
-index 260ac5ceae..298011ffb4 100644
+index 9f27b1a97e..a12a42a277 100644
 --- a/services/issue/pull.go
 +++ b/services/issue/pull.go
-@@ -124,6 +124,12 @@ ruleLoop:
+@@ -367,6 +367,12 @@ func pullRequestCodeOwnersReview(ctx context.Context, pr *issues_model.PullReque
  
  	notifiers := make([]*ReviewRequestNotifier, 0, len(uniqUsers)+len(uniqTeams))
  
@@ -28,5 +28,5 @@ index 260ac5ceae..298011ffb4 100644
  		return nil, err
  	}
 -- 
-2.53.0
+2.56.1
 

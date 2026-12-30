@@ -1,8 +1,8 @@
-From 8f97afa6af70ae0b0f57f21b039f4f5019b34bc8 Mon Sep 17 00:00:00 2001
+From 336b2dbc4ab17a9b364cea312565a72b8c22804b Mon Sep 17 00:00:00 2001
 From: Brecht Van Lommel <brecht@blender.org>
 Date: Tue, 30 Sep 2025 12:57:23 +0200
-Subject: [PATCH 22/22] BLENDER: Make Allow edits from maintainers work for pushing
- LFS files
+Subject: [PATCH 18/19] BLENDER: Make Allow edits from maintainers work for
+ pushing LFS files
 
 If there exists a pull request with this setting, allow maintainers to push
 LFS files just like they can push a branch.
@@ -13,13 +13,13 @@ LFS files just like they can push a branch.
  3 files changed, 103 insertions(+), 1 deletion(-)
 
 diff --git a/models/issues/pull_list.go b/models/issues/pull_list.go
-index c7804e68be..8559686d78 100644
+index c103eeecbd..2f7538c865 100644
 --- a/models/issues/pull_list.go
 +++ b/models/issues/pull_list.go
-@@ -135,6 +135,42 @@ func canMaintainerWriteToBranch(ctx context.Context, headPerm access_model.Permi
+@@ -156,6 +156,42 @@ func canMaintainerWriteToBranch(ctx context.Context, headPerm access_model.Permi
  	return false, nil
  }
-
+ 
 +// GetUnmergedPullRequestsWithAllowMaintainerEdit returns all pull requests that are open, have not been merged,
 +// have allow edit by maintainer.
 +func GetUnmergedPullRequestsWithAllowMaintainerEdit(ctx context.Context, repoID int64) (PullRequestList, error) {
@@ -127,23 +127,23 @@ index 1312ba1fee..11d45341cd 100644
 +	assert.True(t, canWriteLFS(baseRepo.Owner))
 +}
 diff --git a/services/lfs/server.go b/services/lfs/server.go
-index 1c223b35fe..282a6a9aca 100644
+index 4bd810403e..bce15dce9e 100644
 --- a/services/lfs/server.go
 +++ b/services/lfs/server.go
-@@ -21,6 +21,7 @@ import (
-
+@@ -18,6 +18,7 @@ import (
+ 
  	auth_model "gitea.dev/models/auth"
  	git_model "gitea.dev/models/git"
 +	issues_model "gitea.dev/models/issues"
  	perm_model "gitea.dev/models/perm"
  	access_model "gitea.dev/models/perm/access"
  	repo_model "gitea.dev/models/repo"
-@@ -554,9 +555,15 @@ func authenticate(ctx *context.Context, repository *repo_model.Repository, autho
+@@ -570,9 +571,15 @@ func authenticate(ctx *context.Context, repository *repo_model.Repository, autho
  		return false
  	}
-
+ 
 +	var canAccess bool
-+	if requireWrite {
++	if accessMode == perm_model.AccessModeWrite && ctx.Doer != nil {
 +		canAccess = issues_model.CanMaintainerWriteToLFS(ctx, perm, repository.ID, ctx.Doer)
 +	} else {
 +		canAccess = perm.CanAccess(accessMode, unit.TypeCode)
@@ -154,7 +154,7 @@ index 1c223b35fe..282a6a9aca 100644
 +	if canAccess && ((!requireSigned && !setting.Service.RequireSignInViewStrict) || ctx.IsSigned) {
  		return true
  	}
-
---
-2.55.0
+ 
+-- 
+2.56.1
 

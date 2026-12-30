@@ -1,7 +1,7 @@
-From 5e8f4ce200523ea680f748f317c7aeb7dd9338cb Mon Sep 17 00:00:00 2001
+From 6cd190c8ad48a3e8dc931f85a020dbe46d753030 Mon Sep 17 00:00:00 2001
 From: Brecht Van Lommel <brecht@blender.org>
 Date: Fri, 10 May 2024 14:04:49 +0200
-Subject: [PATCH 08/22] BLENDER: Always login with Blender ID, unless
+Subject: [PATCH 07/19] BLENDER: Always login with Blender ID, unless
  noredirect is specified
 
 ---
@@ -9,10 +9,10 @@ Subject: [PATCH 08/22] BLENDER: Always login with Blender ID, unless
  1 file changed, 24 insertions(+)
 
 diff --git a/routers/web/auth/auth.go b/routers/web/auth/auth.go
-index 4c8a379ad0..48d67a5c90 100644
+index 84502e9c52..90813229d9 100644
 --- a/routers/web/auth/auth.go
 +++ b/routers/web/auth/auth.go
-@@ -243,6 +243,26 @@ type preparedSignInData struct {
+@@ -263,6 +263,26 @@ type preparedSignInData struct {
  	enableSSPI      bool
  }
  
@@ -39,7 +39,7 @@ index 4c8a379ad0..48d67a5c90 100644
  func prepareSignInPageData(ctx *context.Context) (ret preparedSignInData) {
  	var err error
  	ret.enableSSPI = auth.IsSSPIEnabled(ctx)
-@@ -269,6 +289,10 @@ func SignIn(ctx *context.Context) {
+@@ -289,6 +309,10 @@ func SignIn(ctx *context.Context) {
  	if performAutoLogin(ctx) {
  		return
  	}
@@ -48,8 +48,8 @@ index 4c8a379ad0..48d67a5c90 100644
 +		return
 +	}
  	if ctx.IsSigned {
- 		redirectAfterAuth(ctx)
- 		return
+ 		if ctx.Data["AuthedMethod"] == (&auth_service.SSPI{}).Name() { // SSPI only authenticates, the session starts here
+ 			_ = ctx.Session.Set(session.KeySignInMethod, ctx.Data["AuthedMethod"])
 -- 
-2.53.0
+2.56.1
 

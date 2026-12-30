@@ -1,14 +1,14 @@
-From 46236f3bf9cba12defab1b4336bf122fbcefd829 Mon Sep 17 00:00:00 2001
+From 3042fd02df9277b04116980519accd725d160349 Mon Sep 17 00:00:00 2001
 From: Bart van der Braak <bart@blender.org>
 Date: Tue, 13 Oct 2026 15:04:07 +0200
-Subject: [PATCH] BLENDER: Fork `main` branch only by default
+Subject: [PATCH 19/19] BLENDER: Fork `main` branch only by default
 
 ---
  templates/repo/pulls/fork.tmpl | 26 +++++++++++++-------------
  1 file changed, 13 insertions(+), 13 deletions(-)
 
 diff --git a/templates/repo/pulls/fork.tmpl b/templates/repo/pulls/fork.tmpl
-index 7225e75080..76d4b22c99 100644
+index 28c4aee8a2..569e1b0c95 100644
 --- a/templates/repo/pulls/fork.tmpl
 +++ b/templates/repo/pulls/fork.tmpl
 @@ -51,21 +51,21 @@
@@ -47,5 +47,5 @@ index 7225e75080..76d4b22c99 100644
  				<div class="inline field {{if .Err_Description}}error{{end}}">
  					<label for="description">{{ctx.Locale.Tr "repo.repo_desc"}}</label>
 -- 
-2.55.0
+2.56.1
 

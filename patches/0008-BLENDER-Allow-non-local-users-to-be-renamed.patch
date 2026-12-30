@@ -1,7 +1,7 @@
-From 1f74f9373fbfe7825f4d1b150c8ff5d09c8334bd Mon Sep 17 00:00:00 2001
+From 764c5f45b78bba394c90cbc121c91858ec818e18 Mon Sep 17 00:00:00 2001
 From: Brecht Van Lommel <brecht@blender.org>
 Date: Fri, 10 May 2024 14:05:47 +0200
-Subject: [PATCH 09/22] BLENDER: Allow non-local users to be renamed
+Subject: [PATCH 08/19] BLENDER: Allow non-local users to be renamed
 
 For Blender ID hook to do this.
 ---
@@ -9,10 +9,10 @@ For Blender ID hook to do this.
  1 file changed, 6 insertions(+), 5 deletions(-)
 
 diff --git a/services/user/user.go b/services/user/user.go
-index 91551fe2be..0281c130db 100644
+index cc1d359aa1..2710e4c5b3 100644
 --- a/services/user/user.go
 +++ b/services/user/user.go
-@@ -36,11 +36,12 @@ func RenameUser(ctx context.Context, u *user_model.User, newUserName string, doe
+@@ -39,11 +39,12 @@ func RenameUser(ctx context.Context, u *user_model.User, newUserName string, doe
  		return nil
  	}
  
@@ -31,5 +31,5 @@ index 91551fe2be..0281c130db 100644
  	if err := user_model.IsUsableUsername(newUserName); err != nil {
  		return err
 -- 
-2.53.0
+2.56.1
 

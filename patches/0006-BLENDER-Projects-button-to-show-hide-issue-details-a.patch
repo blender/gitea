@@ -1,7 +1,7 @@
-From 99505f0a69f0c0e7773500fcc5e638be7b1d28eb Mon Sep 17 00:00:00 2001
+From 1e79539dd358c26ec866b4f4c2ddb5c67c200952 Mon Sep 17 00:00:00 2001
 From: Brecht Van Lommel <brecht@blender.org>
 Date: Thu, 23 Oct 2025 20:18:11 +0200
-Subject: [PATCH 06/22] BLENDER: Projects: button to show/hide issue details
+Subject: [PATCH 06/19] BLENDER: Projects: button to show/hide issue details
  and closed issue
 
 Both are off by default. This is implemented fully on the frontend, so
@@ -14,36 +14,36 @@ all issues and their details are still always loaded.
  4 files changed, 70 insertions(+), 14 deletions(-)
 
 diff --git a/templates/projects/view.tmpl b/templates/projects/view.tmpl
-index 8f4f1d60fd..504854fb40 100644
+index da051e1285..161658c525 100644
 --- a/templates/projects/view.tmpl
 +++ b/templates/projects/view.tmpl
-@@ -23,6 +23,16 @@
- 				"ClosedMilestones" .ClosedMilestones
- 			}}
+@@ -31,6 +31,16 @@
+ 				</div>
+ 			</div>
  		</div>
-+			<div class="ui compact mini menu" style="margin-left: auto; margin-right: 1em;">
-+				<button class="item btn details-view-btn">
-+					<span class="issue-card-details">Show Details</span>
-+					<span class="issue-card-details tw-hidden">Hide Details</span>
-+				</button>
-+				<button class="item btn closed-view-btn">
-+					<span class="issue-card-closed">Show Closed</span>
-+					<span class="issue-card-closed tw-hidden">Hide Closed</span>
-+				</button>
-+			</div>
- 		{{if $canWriteProject}}
- 			<div class="ui compact mini menu">
- 				<a class="item screen-full">
-@@ -122,7 +132,7 @@
++		<div class="ui compact mini menu" style="margin-left: auto; margin-right: 1em;">
++			<button class="item btn details-view-btn">
++				<span class="issue-card-details">Show Details</span>
++				<span class="issue-card-details tw-hidden">Hide Details</span>
++			</button>
++			<button class="item btn closed-view-btn{{if eq $.State "closed"}} tw-hidden{{end}}">
++				<span class="issue-card-closed">Show Closed</span>
++				<span class="issue-card-closed tw-hidden">Hide Closed</span>
++			</button>
++		</div>
+ 		<div class="ui compact menu">
+ 			<a class="item" href="{{.Link}}/workflows">
+ 				{{svg "octicon-workflow"}}
+@@ -134,7 +144,7 @@
  				<div class="divider"{{if .Color}} style="color: {{ContrastColor .Color}} !important"{{end}}></div>
  				<div class="ui cards" data-url="{{$.Link}}/{{.ID}}" data-project="{{$.Project.ID}}" data-board="{{.ID}}" id="board_{{.ID}}">
  					{{range (index $.IssuesMap .ID)}}
 -						<div class="issue-card tw-break-anywhere {{if $canWriteProject}}tw-cursor-grab{{end}}" data-issue="{{.ID}}">
-+						<div class="issue-card tw-break-anywhere {{if $canWriteProject}}tw-cursor-grab{{end}} {{if .IsClosed}}issue-card-closed tw-hidden{{end}}" data-issue="{{.ID}}">
++						<div class="issue-card tw-break-anywhere {{if $canWriteProject}}tw-cursor-grab{{end}} {{if and .IsClosed (ne $.State "closed")}}issue-card-closed tw-hidden{{end}}" data-issue="{{.ID}}">
  							{{template "repo/issue/card" (dict "Issue" . "Page" $)}}
  						</div>
  					{{end}}
-@@ -132,6 +142,41 @@
+@@ -144,6 +154,41 @@
  	</div>
  </div>
  
@@ -83,10 +83,10 @@ index 8f4f1d60fd..504854fb40 100644
 +</script>
 +
  {{if $canWriteProject}}
- <div class="ui small modal" id="project-column-modal-edit">
+ <dialog class="modal-dialog" id="project-column-modal-edit">
  	<div class="header">{{ctx.Locale.Tr "repo.projects.column.edit"}}</div>
 diff --git a/templates/repo/issue/card.tmpl b/templates/repo/issue/card.tmpl
-index 3c3a1dc047..7834e8b4dc 100644
+index 312ff106ea..cf38284347 100644
 --- a/templates/repo/issue/card.tmpl
 +++ b/templates/repo/issue/card.tmpl
 @@ -10,6 +10,14 @@
@@ -103,17 +103,15 @@ index 3c3a1dc047..7834e8b4dc 100644
 +		{{end}}
  		<div class="tw-flex tw-items-start tw-gap-[5px]">
  			<div class="issue-card-icon">
- 				{{template "shared/issueicon" .}}
-@@ -22,7 +30,7 @@
+ 				{{template "shared/issueicon" (dict "Issue" .)}}
+@@ -22,13 +30,13 @@
  			{{end}}
  		</div>
  		<div class="meta">
 -			<span class="tw-text-grey-light muted-links">
 +			<span class="tw-text-grey-light muted-links issue-card-details tw-hidden">
  				{{if not $.Page.Repository}}{{.Repo.FullName}}{{end}}#{{.Index}}
- 				{{$timeStr := DateUtils.TimeSince .GetLastEventTimestamp}}
- 				{{if .OriginalAuthor}}
-@@ -35,7 +43,7 @@
+ 				{{template "shared/issue_last_event" .}}
  			</span>
  		</div>
  		{{if .MilestoneID}}
@@ -122,23 +120,23 @@ index 3c3a1dc047..7834e8b4dc 100644
  			<a class="milestone" href="{{.Repo.Link}}/milestone/{{.MilestoneID}}">
  				{{svg "octicon-milestone" 16 "tw-mr-1 tw-align-middle"}}
  				<span class="tw-align-middle">{{.Milestone.Name}}</span>
-@@ -44,7 +52,7 @@
+@@ -37,7 +45,7 @@
  		{{end}}
  		{{if $.Page.LinkedPRs}}
  		{{range index $.Page.LinkedPRs .ID}}
 -		<div class="meta tw-my-1">
 +		<div class="meta tw-my-1 issue-card-details tw-hidden">
  			<a href="{{.Repo.Link}}/pulls/{{.Index}}">
- 				<span class="tw-m-0 {{if .PullRequest.HasMerged}}tw-text-purple{{else if .IsClosed}}tw-text-red{{else}}tw-text-green{{end}}">{{svg "octicon-git-merge" 16 "tw-mr-1 tw-align-middle"}}</span>
+ 				<span class="tw-mr-1 tw-align-middle">{{template "shared/issueicon" (dict "Issue" .)}}</span>
  				<span class="tw-align-middle">{{.Title}} <span class="tw-text-grey-light">#{{.Index}}</span></span>
-@@ -54,15 +62,15 @@
+@@ -47,15 +55,15 @@
  		{{end}}
- 		{{$tasks := .GetTasks}}
- 		{{if gt $tasks 0}}
+ 		{{$tasks := ctx.RenderUtils.MarkdownTaskStats .Content}}
+ 		{{if $tasks.Total}}
 -			<div class="meta tw-my-1">
 +			<div class="meta tw-my-1 issue-card-details tw-hidden">
  				{{svg "octicon-checklist" 16 "tw-mr-1 tw-align-middle"}}
- 				<span class="tw-align-middle">{{.GetTasksDone}} / {{$tasks}}</span>
+ 				<span class="tw-align-middle">{{$tasks.Done}} / {{$tasks.Total}}</span>
  			</div>
  		{{end}}
  	</div>
@@ -150,7 +148,7 @@ index 3c3a1dc047..7834e8b4dc 100644
  		{{/* the labels container must always be present, to help the assignees list right-aligned */}}
  		<div class="issue-card-bottom-part labels-list">
  			{{range $label := .Labels}}
-@@ -71,13 +79,6 @@
+@@ -64,13 +72,6 @@
  				<a class="item" href="{{$link}}">{{ctx.RenderUtils.RenderLabel $label}}</a>
  			{{end}}
  		</div>
@@ -165,10 +163,10 @@ index 3c3a1dc047..7834e8b4dc 100644
  	{{end}}
  {{end}}
 diff --git a/web_src/css/features/projects.css b/web_src/css/features/projects.css
-index 25cb530f85..bfffa31138 100644
+index 22e84a24d7..59a798f4ef 100644
 --- a/web_src/css/features/projects.css
 +++ b/web_src/css/features/projects.css
-@@ -20,6 +20,14 @@
+@@ -25,6 +25,14 @@
  }
  
  .project-column {
@@ -184,7 +182,7 @@ index 25cb530f85..bfffa31138 100644
    display: flex;
    flex-direction: column;
 diff --git a/web_src/css/repo/issue-card.css b/web_src/css/repo/issue-card.css
-index 327919b1fe..1067b5c8f7 100644
+index 282aba1a00..d1992692ff 100644
 --- a/web_src/css/repo/issue-card.css
 +++ b/web_src/css/repo/issue-card.css
 @@ -41,4 +41,6 @@
@@ -195,5 +193,5 @@ index 327919b1fe..1067b5c8f7 100644
 +  margin-left: 0.5em;
  }
 -- 
-2.53.0
+2.56.1
 

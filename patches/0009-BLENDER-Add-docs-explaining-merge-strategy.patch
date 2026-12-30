@@ -1,7 +1,7 @@
-From 00ce62a4338fec6f120682d1b4294b97da33bcec Mon Sep 17 00:00:00 2001
+From 8c1d2543d8dbac822d06b70bf1908e144a2860ad Mon Sep 17 00:00:00 2001
 From: Brecht Van Lommel <brecht@blender.org>
 Date: Fri, 10 May 2024 14:58:32 +0200
-Subject: [PATCH 11/22] BLENDER: Add docs explaining merge strategy
+Subject: [PATCH 09/19] BLENDER: Add docs explaining merge strategy
 
 ---
  BLENDER_README.md | 12 ++++++++++++
@@ -27,5 +27,5 @@ index 0000000000..f5bd495d5e
 +First do changes in `blender-merged-develop`, and deploy on uatest. Then apply
 +the changes in `blender-merged` and deploy in production.
 -- 
-2.53.0
+2.56.1
 

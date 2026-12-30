@@ -1,20 +1,20 @@
-From e2ec213d64e43365279b1acc0ec8cce77fe1cb4f Mon Sep 17 00:00:00 2001
+From bec0ca79a5cc079e167ffdd8f2b685f10273ede1 Mon Sep 17 00:00:00 2001
 From: Brecht Van Lommel <brecht@blender.org>
 Date: Fri, 10 May 2024 13:33:32 +0200
-Subject: [PATCH 04/22] BLENDER: Don't allow assigning large teams as reviewers
+Subject: [PATCH 04/19] BLENDER: Don't allow assigning large teams as reviewers
 
 To avoid accidentally spamming hundreds of people.
 ---
  models/organization/team.go           | 16 ++++++++++++++++
+ routers/web/repo/issue_page_meta.go   |  2 +-
  routers/web/shared/mention/mention.go |  4 ++--
- services/pull/reviewer.go             |  2 +-
  3 files changed, 19 insertions(+), 3 deletions(-)
 
 diff --git a/models/organization/team.go b/models/organization/team.go
-index ff33b79985..817d3e6016 100644
+index 10a444372f..93f646e505 100644
 --- a/models/organization/team.go
 +++ b/models/organization/team.go
-@@ -296,3 +296,19 @@ func IncrTeamRepoNum(ctx context.Context, teamID int64) error {
+@@ -288,3 +288,19 @@ func IncrTeamRepoNum(ctx context.Context, teamID int64) error {
  	_, err := db.GetEngine(ctx).Incr("num_repos").ID(teamID).Update(new(Team))
  	return err
  }
@@ -34,6 +34,19 @@ index ff33b79985..817d3e6016 100644
 +
 +	return smallTeams, nil
 +}
+diff --git a/routers/web/repo/issue_page_meta.go b/routers/web/repo/issue_page_meta.go
+index 955f7dfede..176c8c10db 100644
+--- a/routers/web/repo/issue_page_meta.go
++++ b/routers/web/repo/issue_page_meta.go
+@@ -417,7 +417,7 @@ func (d *IssuePageMetaData) retrieveReviewersData(ctx *context.Context) {
+ 			return
+ 		}
+ 
+-		teamReviewers, err = issue_service.GetReviewerTeams(ctx, repo)
++		teamReviewers, err = organization.FilterLargeTeams(issue_service.GetReviewerTeams(ctx, repo))
+ 		if err != nil {
+ 			ctx.ServerErrorAuto(err)
+ 			return
 diff --git a/routers/web/shared/mention/mention.go b/routers/web/shared/mention/mention.go
 index df2826ae42..bbeda69cf9 100644
 --- a/routers/web/shared/mention/mention.go
@@ -50,17 +63,6 @@ index df2826ae42..bbeda69cf9 100644
  	}
  	if err != nil {
  		return err
-diff --git a/services/pull/reviewer.go b/services/pull/reviewer.go
-index b98c85ebc3..4d4e37da35 100644
---- a/services/pull/reviewer.go
-+++ b/services/pull/reviewer.go
-@@ -78,5 +78,5 @@ func GetReviewerTeams(ctx context.Context, repo *repo_model.Repository) ([]*orga
- 		return nil, nil
- 	}
- 
--	return organization.GetTeamsWithAccessToAnyRepoUnit(ctx, repo.OwnerID, repo.ID, perm.AccessModeRead, unit.TypePullRequests)
-+	return organization.FilterLargeTeams(organization.GetTeamsWithAccessToAnyRepoUnit(ctx, repo.OwnerID, repo.ID, perm.AccessModeRead, unit.TypePullRequests))
- }
 -- 
-2.53.0
+2.56.1
 

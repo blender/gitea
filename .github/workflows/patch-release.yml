@@ -5,12 +5,12 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Specify an upstream version tag'
+        description: "Specify an upstream version tag"
         required: true
-        default: 'v28.1.0'
+        default: "v29.0.0"
       suffix:
-        description: 'Optional image tag suffix'
-        default: ''
+        description: "Optional image tag suffix"
+        default: ""
         required: false
 
 jobs:
@@ -22,7 +22,7 @@ jobs:
       actions: write
     steps:
       - name: Checkout current branch
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
         with:
           token: ${{ secrets.PAT_TOKEN }}
 
@@ -72,4 +72,3 @@ jobs:
         run: git push origin apply-patches-${{ inputs.tag }}${{ inputs.suffix }} --force
         env:
           GITHUB_TOKEN: ${{ secrets.PAT_TOKEN }}
-
